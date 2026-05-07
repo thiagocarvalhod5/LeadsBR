@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadsBR — Listas de Contatos Empresariais</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface2: #1a1a1a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f0f0f0;
+  --muted: #888;
+  --accent: #00e676;
+  --accent2: #00bcd4;
+  --danger: #ff5252;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 32px;display:flex;justify-content:space-between;align-items:center;background:rgba(10,10,10,0.85);backdrop-filter:blur(12px);border-bottom:0.5px solid var(--border)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:-0.5px}
+.logo span{color:var(--accent)}
+.nav-btn{background:var(--accent);color:#000;border:none;padding:8px 20px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:opacity .2s}
+.nav-btn:hover{opacity:.85}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,230,118,0.07) 0%,transparent 70%)}
+.hero-tag{display:inline-block;background:rgba(0,230,118,0.1);color:var(--accent);border:0.5px solid rgba(0,230,118,0.3);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:500;margin-bottom:24px;letter-spacing:0.05em}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(36px,6vw,72px);font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:20px}
+.hero h1 em{color:var(--accent);font-style:normal}
+.hero p{font-size:clamp(15px,2vw,18px);color:var(--muted);max-width:540px;margin:0 auto 40px;font-weight:300}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#000;border:none;padding:14px 32px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;letter-spacing:0.02em}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,230,118,0.3)}
+.btn-outline{background:transparent;color:var(--text);border:0.5px solid var(--border2);padding:14px 32px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:all .2s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+
+/* STATS BAR */
+.stats-bar{background:var(--surface);border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border);padding:24px 32px;display:flex;justify-content:center;gap:48px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent)}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* PLANOS */
+.section{padding:80px 24px}
+.section-label{font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--accent);text-transform:uppercase;margin-bottom:12px;text-align:center}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-1px;text-align:center;margin-bottom:12px}
+.section-sub{color:var(--muted);text-align:center;margin-bottom:48px;font-size:15px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:900px;margin:0 auto}
+.plan{background:var(--surface);border:0.5px solid var(--border);border-radius:16px;padding:28px;transition:border-color .2s,transform .2s;cursor:pointer}
+.plan:hover{border-color:var(--border2);transform:translateY(-4px)}
+.plan.featured{border:1.5px solid var(--accent);position:relative}
+.plan-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;padding:4px 14px;border-radius:20px;white-space:nowrap}
+.plan-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.plan-contacts{font-size:13px;color:var(--muted);margin-bottom:20px}
+.plan-price{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;margin-bottom:4px}
+.plan-price span{font-size:16px;font-weight:400;color:var(--muted)}
+.plan-per{font-size:11px;color:var(--muted);margin-bottom:24px}
+.plan-features{list-style:none;margin-bottom:24px}
+.plan-features li{font-size:13px;color:var(--muted);padding:5px 0;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:8px}
+.plan-features li::before{content:'✓';color:var(--accent);font-weight:700;font-size:12px}
+.plan-btn{width:100%;padding:12px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;border:none}
+.plan-btn-primary{background:var(--accent);color:#000}
+.plan-btn-primary:hover{opacity:.85}
+.plan-btn-outline{background:transparent;color:var(--text);border:0.5px solid var(--border2)}
+.plan-btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+
+/* APP */
+.app-section{background:var(--surface);padding:80px 24px;border-top:0.5px solid var(--border)}
+.app-wrap{max-width:760px;margin:0 auto}
+.app-card{background:var(--bg);border:0.5px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px}
+.app-card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.app-card-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em}
+.field input,.field select{background:var(--surface2);border:0.5px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select option{background:var(--surface2)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tag{font-size:12px;padding:5px 12px;border-radius:20px;cursor:pointer;border:0.5px solid var(--border);color:var(--muted);background:transparent;transition:all .2s}
+.tag.active{background:rgba(0,230,118,0.1);color:var(--accent);border-color:rgba(0,230,118,0.4)}
+.tag:hover{border-color:var(--border2);color:var(--text)}
+.checks{display:flex;flex-wrap:wrap;gap:20px;margin-top:8px}
+.check-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.check-label input{accent-color:var(--accent);width:14px;height:14px}
+.search-btn{width:100%;padding:14px;background:var(--accent);color:#000;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;margin-top:8px;letter-spacing:0.02em}
+.search-btn:hover{opacity:.85}
+.search-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* RESULTS */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--surface2);border-radius:10px;padding:14px;text-align:center}
+.metric .val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--accent)}
+.metric .lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.result-item{background:var(--surface2);border-radius:10px;padding:14px 16px;margin-bottom:8px;border-left:2px solid transparent;transition:border-color .2s}
+.result-item:hover{border-left-color:var(--accent)}
+.result-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.result-info{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px}
+.result-info span{display:flex;align-items:center;gap:4px}
+.badge-ativa{font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(0,230,118,0.1);color:var(--accent);float:right}
+.export-btn{width:100%;padding:12px;background:transparent;color:var(--accent);border:0.5px solid rgba(0,230,118,0.4);border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;margin-top:8px}
+.export-btn:hover{background:rgba(0,230,118,0.08)}
+.export-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* PROGRESS */
+.progress-wrap{padding:8px 0}
+.progress-step{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:12px;color:var(--muted)}
+.step-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.step-done{background:rgba(0,230,118,0.15);color:var(--accent)}
+.step-active{background:rgba(0,188,212,0.15);color:var(--accent2)}
+.step-wait{background:var(--surface2);color:var(--muted)}
+.progress-bar{height:3px;background:var(--surface2);border-radius:2px;margin:12px 0;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .5s ease}
+
+/* ALERT */
+.alert{border-radius:10px;padding:12px 16px;font-size:12px;margin-bottom:12px}
+.alert-warn{background:rgba(255,82,82,0.08);color:#ff8a80;border:0.5px solid rgba(255,82,82,0.2)}
+.alert-info{background:rgba(0,188,212,0.08);color:var(--accent2);border:0.5px solid rgba(0,188,212,0.2)}
+
+/* FOOTER */
+footer{background:var(--surface);border-top:0.5px solid var(--border);padding:32px 24px;text-align:center;color:var(--muted);font-size:12px}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center;padding:24px}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border:0.5px solid var(--border2);border-radius:16px;padding:28px;max-width:440px;width:100%}
+.modal h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:20px}
+.modal-btns{display:flex;gap:10px}
+.modal-btns button{flex:1;padding:12px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;border:none;transition:all .2s}
+
+@media(max-width:600px){
+  nav{padding:14px 20px}
+  .hero{padding:100px 20px 60px}
+  .form-grid,.form-grid3{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr 1fr}
+  .stats-bar{gap:24px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Leads<span>BR</span></div>
+  <button class="nav-btn" onclick="scrollToApp()">Buscar agora</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-tag">Powered by Casa dos Dados</div>
+    <h1>Listas de contatos<br><em>empresariais</em> em segundos</h1>
+    <p>Encontre empresas por cidade, bairro e segmento. Dados atualizados diretamente da Receita Federal.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="scrollToApp()">Buscar contatos agora</button>
+      <button class="btn-outline" onclick="scrollToPlans()">Ver planos e preços</button>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">50M+</div><div class="stat-lbl">CNPJs cadastrados</div></div>
+  <div class="stat"><div class="stat-num">5.570</div><div class="stat-lbl">municípios cobertos</div></div>
+  <div class="stat"><div class="stat-num">1.300+</div><div class="stat-lbl">segmentos disponíveis</div></div>
+  <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">dados oficiais</div></div>
+</div>
+
+<!-- PLANOS -->
+<section class="section" id="planos">
+  <div class="section-label">Planos</div>
+  <h2 class="section-title">Escolha seu pacote</h2>
+  <p class="section-sub">Entrega instantânea em CSV. Sem mensalidade.</p>
+  <div class="plans">
+    <div class="plan" onclick="selecionarPlano('basico')">
+      <div class="plan-name">Básico</div>
+      <div class="plan-contacts">100 contatos</div>
+      <div class="plan-price">R$<span>29</span><span style="font-size:24px">,90</span></div>
+      <div class="plan-per">pagamento único</div>
+      <ul class="plan-features">
+        <li>Nome e CNPJ</li>
+        <li>Email comercial</li>
+        <li>Telefone</li>
+        <li>Endereço completo</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline">Comprar</button>
+    </div>
+    <div class="plan featured" onclick="selecionarPlano('pro')">
+      <div class="plan-badge">Mais popular</div>
+      <div class="plan-name">Profissional</div>
+      <div class="plan-contacts">500 contatos</div>
+      <div class="plan-price">R$<span>79</span><span style="font-size:24px">,90</span></div>
+      <div class="plan-per">pagamento único</div>
+      <ul class="plan-features">
+        <li>Tudo do básico</li>
+        <li>Filtro por bairro</li>
+        <li>Sócios e representantes</li>
+        <li>Data de abertura</li>
+      </ul>
+      <button class="plan-btn plan-btn-primary">Comprar</button>
+    </div>
+    <div class="plan" onclick="selecionarPlano('empresarial')">
+      <div class="plan-name">Empresarial</div>
+      <div class="plan-contacts">2.000 contatos</div>
+      <div class="plan-price">R$<span>149</span><span style="font-size:24px">,90</span></div>
+      <div class="plan-per">pagamento único</div>
+      <ul class="plan-features">
+        <li>Tudo do profissional</li>
+        <li>Múltiplas cidades</li>
+        <li>Capital social</li>
+        <li>Suporte prioritário</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline">Comprar</button>
+    </div>
+  </div>
+</section>
+
+<!-- APP -->
+<section class="app-section" id="app">
+  <div class="app-wrap">
+    <div style="text-align:center;margin-bottom:36px">
+      <div class="section-label">Busca</div>
+      <h2 class="section-title" style="font-size:32px">Monte sua lista agora</h2>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-title"><div class="dot"></div> Localização</div>
+      <div class="form-grid3">
+        <div class="field">
+          <label>Estado</label>
+          <select id="uf">
+            <option value="go" selected>GO — Goiás</option>
+            <option value="sp">SP — São Paulo</option>
+            <option value="rj">RJ — Rio de Janeiro</option>
+            <option value="mg">MG — Minas Gerais</option>
+            <option value="df">DF — Brasília</option>
+            <option value="ba">BA — Bahia</option>
+            <option value="rs">RS — Rio Grande do Sul</option>
+            <option value="pr">PR — Paraná</option>
+            <option value="sc">SC — Santa Catarina</option>
+            <option value="pe">PE — Pernambuco</option>
+            <option value="ce">CE — Ceará</option>
+            <option value="ms">MS — Mato Grosso do Sul</option>
+            <option value="mt">MT — Mato Grosso</option>
+            <option value="pa">PA — Pará</option>
+            <option value="am">AM — Amazonas</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Cidade</label>
+          <input type="text" id="cidade" placeholder="ex: luziania, goiania">
+        </div>
+        <div class="field">
+          <label>Bairro (opcional)</label>
+          <input type="text" id="bairro" placeholder="ex: centro">
+        </div>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-title"><div class="dot"></div> Segmento</div>
+      <div class="field" style="margin-bottom:14px">
+        <label>Busca por nome ou atividade</label>
+        <input type="text" id="busca" placeholder="ex: engenharia, reforma, clínica...">
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">Categorias rápidas</div>
+      <div class="tags" id="tags">
+        <span class="tag" data-cnae="7112000" onclick="toggleTag(this)">Engenharia</span>
+        <span class="tag" data-cnae="7111100" onclick="toggleTag(this)">Arquitetura</span>
+        <span class="tag" data-cnae="4120400" onclick="toggleTag(this)">Construção</span>
+        <span class="tag" data-cnae="4110700" onclick="toggleTag(this)">Incorporadora</span>
+        <span class="tag" data-cnae="6822600" onclick="toggleTag(this)">Imobiliária</span>
+        <span class="tag" data-cnae="7020400" onclick="toggleTag(this)">Consultoria</span>
+        <span class="tag" data-cnae="8621600" onclick="toggleTag(this)">Medicina</span>
+        <span class="tag" data-cnae="8630504" onclick="toggleTag(this)">Odontologia</span>
+        <span class="tag" data-cnae="6920602" onclick="toggleTag(this)">Contabilidade</span>
+        <span class="tag" data-cnae="6911701" onclick="toggleTag(this)">Advocacia</span>
+        <span class="tag" data-cnae="7490105" onclick="toggleTag(this)">Tecnologia</span>
+        <span class="tag" data-cnae="5611201" onclick="toggleTag(this)">Restaurante</span>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-title"><div class="dot"></div> Filtros</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Situação</label>
+          <select id="situacao">
+            <option value="ATIVA">Somente ativas</option>
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quantidade</label>
+          <select id="quantidade">
+            <option value="50">50 contatos</option>
+            <option value="100" selected>100 contatos</option>
+            <option value="200">200 contatos</option>
+            <option value="500">500 contatos</option>
+          </select>
+        </div>
+      </div>
+      <div class="checks" style="margin-top:14px">
+        <label class="check-label"><input type="checkbox" id="comEmail" checked> Com email</label>
+        <label class="check-label"><input type="checkbox" id="comTel"> Com telefone</label>
+        <label class="check-label"><input type="checkbox" id="matriz" checked> Somente matriz</label>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-title"><div class="dot"></div> Chave da API</div>
+      <div class="field">
+        <label>API Key — Casa dos Dados</label>
+        <input type="password" id="apiKey" placeholder="sua chave aqui" style="font-family:monospace;font-size:12px">
+      </div>
+      <div class="alert alert-info" style="margin-top:12px;margin-bottom:0">
+        Sem chave? O sistema funciona em modo demonstração com dados de exemplo.
+      </div>
+    </div>
+
+    <button class="search-btn" id="btnBuscar" onclick="buscar()">Buscar contatos</button>
+
+    <div id="progress-area" style="display:none" class="app-card" style="margin-top:16px">
+      <div class="app-card-title"><div class="dot" style="background:var(--accent2)"></div> Buscando...</div>
+      <div class="progress-wrap" id="steps-wrap"></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    </div>
+
+    <div id="results-area" style="display:none">
+      <div class="metrics">
+        <div class="metric"><div class="val" id="r-total">0</div><div class="lbl">encontrados</div></div>
+        <div class="metric"><div class="val" id="r-email">0</div><div class="lbl">com email</div></div>
+        <div class="metric"><div class="val" id="r-tel">0</div><div class="lbl">com telefone</div></div>
+      </div>
+      <div id="results-list"></div>
+      <button class="export-btn" id="btnCSV" onclick="exportCSV()" disabled>Baixar CSV completo</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong style="font-family:'Syne',sans-serif">LeadsBR</strong> — Dados oficiais da Receita Federal via Casa dos Dados<br>
+  <span style="margin-top:6px;display:block">Desenvolvido para uso comercial responsável · LGPD compliant</span>
+</footer>
+
+<!-- MODAL PLANO -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Plano Profissional</h3>
+    <p id="modal-desc">Você será redirecionado para o pagamento. Após a confirmação, sua lista será enviada por email em minutos.</p>
+    <div class="modal-btns">
+      <button onclick="fecharModal()" style="background:var(--surface2);color:var(--muted)">Cancelar</button>
+      <button onclick="irParaPagamento()" style="background:var(--accent);color:#000">Pagar agora</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedCnaes = [];
+let resultados = [];
+let planoSelecionado = '';
+
+const planos = {
+  basico:      { nome:'Básico',        preco:'R$ 29,90', qtd:100,  url:'#pagamento-basico' },
+  pro:         { nome:'Profissional',   preco:'R$ 79,90', qtd:500,  url:'#pagamento-pro' },
+  empresarial: { nome:'Empresarial',    preco:'R$ 149,90',qtd:2000, url:'#pagamento-empresarial' }
+};
+
+function scrollToApp()   { document.getElementById('app').scrollIntoView({behavior:'smooth'}) }
+function scrollToPlans() { document.getElementById('planos').scrollIntoView({behavior:'smooth'}) }
+
+function toggleTag(el) {
+  el.classList.toggle('active');
+  const c = el.dataset.cnae;
+  selectedCnaes = el.classList.contains('active')
+    ? [...new Set([...selectedCnaes, c])]
+    : selectedCnaes.filter(x => x !== c);
+}
+
+function selecionarPlano(id) {
+  planoSelecionado = id;
+  const p = planos[id];
+  document.getElementById('modal-title').textContent = 'Plano ' + p.nome + ' — ' + p.preco;
+  document.getElementById('modal-desc').textContent = p.qtd + ' contatos com filtros personalizados. Entrega imediata em CSV após confirmação do pagamento.';
+  document.getElementById('modal').classList.add('open');
+}
+function fecharModal() { document.getElementById('modal').classList.remove('open') }
+function irParaPagamento() {
+  fecharModal();
+  alert('Integre aqui com Mercado Pago ou Stripe!\nURL de checkout: ' + planos[planoSelecionado].url);
+}
+
+function setSteps(current) {
+  const steps = ['Conectando à API', 'Aplicando filtros', 'Buscando empresas', 'Processando resultados'];
+  document.getElementById('steps-wrap').innerHTML = steps.map((s,i) => {
+    const cls = i < current ? 'step-done' : i === current ? 'step-active' : 'step-wait';
+    const ico = i < current ? '✓' : i + 1;
+    return `<div class="progress-step"><div class="step-icon ${cls}">${ico}</div>${s}</div>`;
+  }).join('');
+  document.getElementById('prog').style.width = Math.round((current / steps.length) * 100) + '%';
+}
+
+async function buscar() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const uf     = document.getElementById('uf').value;
+  const cidade = document.getElementById('cidade').value.trim();
+  const bairro = document.getElementById('bairro').value.trim();
+  const busca  = document.getElementById('busca').value.trim();
+  const qtd    = parseInt(document.getElementById('quantidade').value);
+  const sit    = document.getElementById('situacao').value;
+  const email  = document.getElementById('comEmail').checked;
+  const tel    = document.getElementById('comTel').checked;
+  const matz   = document.getElementById('matriz').checked;
+
+  document.getElementById('progress-area').style.display = 'block';
+  document.getElementById('results-area').style.display  = 'none';
+  document.getElementById('btnBuscar').disabled = true;
+
+  setSteps(0); await wait(400);
+  setSteps(1); await wait(500);
+  setSteps(2);
+
+  if (apiKey) {
+    try {
+      const body = {
+        situacao_cadastral: sit ? [sit] : undefined,
+        limite: Math.min(qtd, 100),
+        pagina: 1,
+        mais_filtros: { com_email: email || undefined, com_telefone: tel || undefined, somente_matriz: matz || undefined }
+      };
+      if (uf)              body.uf = [uf];
+      if (cidade)          body.municipio = [cidade.toLowerCase()];
+      if (bairro)          body.bairro = [bairro.toLowerCase()];
+      if (selectedCnaes.length) body.codigo_atividade_principal = selectedCnaes;
+      if (busca)           body.busca_textual = [{ texto: [busca], tipo_busca: 'parcial', razao_social: true }];
+
+      const res = await fetch('https://api.casadosdados.com.br/v5/cnpj/pesquisa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'api-key': apiKey },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('Erro HTTP ' + res.status);
+      const data = await res.json();
+      setSteps(3); await wait(300);
+      mostrarResultados(data.cnpjs || [], data.total || 0);
+    } catch(e) {
+      document.getElementById('progress-area').style.display = 'none';
+      document.getElementById('results-area').style.display = 'block';
+      document.getElementById('results-list').innerHTML = `<div class="alert alert-warn">Erro na API: ${e.message}. Verifique sua chave ou tente modo demonstração.</div>`;
+    }
+  } else {
+    await wait(700); setSteps(3); await wait(400);
+    mostrarResultados(demoData(qtd, cidade, bairro), qtd);
+  }
+
+  document.getElementById('btnBuscar').disabled = false;
+}
+
+function mostrarResultados(lista, total) {
+  document.getElementById('progress-area').style.display = 'none';
+  document.getElementById('results-area').style.display  = 'block';
+  resultados = lista;
+
+  const ce = lista.filter(r => r.email).length;
+  const ct = lista.filter(r => r.telefone).length;
+  document.getElementById('r-total').textContent = total.toLocaleString('pt-BR');
+  document.getElementById('r-email').textContent = ce;
+  document.getElementById('r-tel').textContent   = ct;
+
+  if (!lista.length) {
+    document.getElementById('results-list').innerHTML = '<div class="alert alert-warn">Nenhum resultado. Tente ampliar os filtros.</div>';
+    return;
+  }
+
+  document.getElementById('results-list').innerHTML = lista.slice(0, 20).map(r => `
+    <div class="result-item">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="result-name">${r.razao_social || '—'}</div>
+        <span class="badge-ativa">${r.situacao_cadastral?.situacao_cadastral || 'ATIVA'}</span>
+      </div>
+      <div class="result-info">
+        ${r.endereco ? `<span>📍 ${[r.endereco.bairro, r.endereco.municipio, r.endereco.uf].filter(Boolean).join(', ')}</span>` : ''}
+        ${r.email    ? `<span>✉ ${r.email}</span>` : ''}
+        ${r.telefone ? `<span>📞 ${r.telefone}</span>` : ''}
+      </div>
+    </div>
+  `).join('') + (lista.length > 20 ? `<div style="text-align:center;font-size:12px;color:var(--muted);padding:10px">+ ${lista.length - 20} no CSV</div>` : '');
+
+  document.getElementById('btnCSV').disabled = false;
+}
+
+function exportCSV() {
+  const header = 'CNPJ,Razão Social,Nome Fantasia,Email,Telefone,Bairro,Cidade,UF,Situação,Data Abertura\n';
+  const rows = resultados.map(r =>
+    [r.cnpj, r.razao_social, r.nome_fantasia||'', r.email||'', r.telefone||'',
+     r.endereco?.bairro||'', r.endereco?.municipio||'', r.endereco?.uf||'',
+     r.situacao_cadastral?.situacao_cadastral||'', r.data_abertura||'']
+    .map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')
+  ).join('\n');
+  const blob = new Blob(['\uFEFF' + header + rows], {type:'text/csv;charset=utf-8'});
+  const a = Object.assign(document.createElement('a'), {href:URL.createObjectURL(blob), download:'leadsbr_contatos.csv'});
+  a.click();
+}
+
+function demoData(n, cidade, bairro) {
+  const tipos = ['CONSTRUTORA','ENGENHARIA','INCORPORADORA','SERVICOS','REFORMAS','ARQUITETURA'];
+  const nomes = ['SILVA','SANTOS','OLIVEIRA','COSTA','PEREIRA','SOUZA','LIMA','CARVALHO','ALVES','FERREIRA'];
+  const c = (cidade || 'LUZIANIA').toUpperCase();
+  const b = (bairro || 'CENTRO').toUpperCase();
+  return Array.from({length: Math.min(n, 20)}, (_, i) => ({
+    cnpj: String(10000000000000 + i * 123456789).slice(0, 14),
+    razao_social: nomes[i % nomes.length] + ' & ' + nomes[(i+1) % nomes.length] + ' ' + tipos[i % tipos.length] + ' LTDA',
+    nome_fantasia: '',
+    email: Math.random() > 0.3 ? nomes[i % nomes.length].toLowerCase() + i + '@empresa.com.br' : '',
+    telefone: Math.random() > 0.4 ? '(62) 9' + String(80000000 + i * 11111).slice(0, 8) : '',
+    endereco: { bairro: b, municipio: c, uf: 'GO' },
+    situacao_cadastral: { situacao_cadastral: 'ATIVA' },
+    data_abertura: '202' + (i % 5) + '-0' + (1 + i % 9) + '-15'
+  }));
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
